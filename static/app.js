@@ -19,7 +19,7 @@ await refresh();
 };
 return;
 }
-
+}
 if(tab==='upgrade'){p.innerHTML='<h3>فروشگاه ارتقا</h3>'+state.upgrades.map(x=>`<div class="item"><div><b>${x.name}</b><p>${x.description} · مالکیت: ${x.owned}</p><small>${x.cost.toLocaleString()} ASH</small></div><button data-buy="${x.id}">خرید</button></div>`).join('');p.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{try{await api('/api/upgrades/buy',{method:'POST',body:JSON.stringify({upgrade_id:b.dataset.buy})});toast('ارتقا خریداری شد');await refresh()}catch(e){toast(e.message)}});return}
 if(tab==='friends'){api('/api/referral').then(d=>{p.innerHTML=`<h3>دعوت دوستان</h3><p>با دعوت دوستان، در نسخه بعدی پاداش معرفی فعال می‌شود.</p><div class="item"><small style="direction:ltr;overflow-wrap:anywhere">${d.link}</small><button id="copyLink">کپی لینک</button></div><p>تعداد دعوت موفق: ${d.referrals}</p>`;$('copyLink').onclick=()=>navigator.clipboard?.writeText(d.link).then(()=>toast('لینک کپی شد')).catch(()=>toast(d.link))}).catch(e=>toast(e.message));return}
 if(tab==='tasks'){p.innerHTML='<h3>مأموریت‌ها</h3>'+state.tasks.map(x=>`<div class="item"><div><b>${x.title}</b><p>جایزه: ${x.reward} ASH</p></div><button data-task="${x.id}" ${x.claimed||!x.completed?'disabled':''}>${x.claimed?'دریافت شد':x.completed?'دریافت جایزه':'تکمیل نشده'}</button></div>`).join('');p.querySelectorAll('[data-task]').forEach(b=>b.onclick=async()=>{try{await api('/api/tasks/claim',{method:'POST',body:JSON.stringify({task_id:b.dataset.task})});toast('جایزه دریافت شد');await refresh()}catch(e){toast(e.message)}})}}
