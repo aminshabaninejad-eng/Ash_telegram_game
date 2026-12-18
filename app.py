@@ -67,25 +67,37 @@ def init_db():
 init_db()
 
 
+
 def verify_init_data(init_data: str):
-    if DEV_MODE and not init_data:
-        return {'id': 100001, 'username': 'ash_demo', 'first_name': 'Demo'}
+    # Development mode: always use the demo account for testing.
+    if DEV_MODE:
+        return {
+            'id': 100001,
+            'username': 'ash_demo',
+            'first_name': 'Demo'
+        }
+
     if not BOT_TOKEN or not init_data:
         raise HTTPException(401, 'لطفاً بازی را از داخل تلگرام باز کنید.')
+
     try:
         parsed = dict(urllib.parse.parse_qsl(init_data, keep_blank_values=True))
         received_hash = parsed.pop('hash')
         data_check = '\n'.join(f'{k}={v}' for k, v in sorted(parsed.items()))
         secret = hmac.new(b'WebAppData', BOT_TOKEN.encode(), hashlib.sha256).digest()
         calculated = hmac.new(secret, data_check.encode(), hashlib.sha256).hexdigest()
+
         if not hmac.compare_digest(calculated, received_hash):
             raise ValueError('bad hash')
+
         auth_date = int(parsed.get('auth_date', '0'))
         if time.time() - auth_date > 86400:
             raise ValueError('expired')
+
         user = json.loads(parsed['user'])
         user['_start_param'] = parsed.get('start_param', '')
         return user
+
     except Exception:
         raise HTTPException(401, 'اطلاعات ورود تلگرام معتبر یا به‌روز نیست.')
 
