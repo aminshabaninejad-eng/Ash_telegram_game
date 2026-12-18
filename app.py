@@ -166,6 +166,24 @@ def admin_page():
 def health():
     return {'ok': True, 'app': 'ASH', 'mode': 'development' if DEV_MODE else 'telegram'}
 
+@app.post('/api/dev/add-balance')
+def dev_add_balance(request: Request):
+    if not DEV_MODE:
+        raise HTTPException(404, 'Not found')
+
+    u = get_user(request)
+    with db() as c:
+        c.execute(
+            'UPDATE users SET balance=balance+1000 WHERE user_id=?',
+            (u['user_id'],)
+        )
+        balance = c.execute(
+            'SELECT balance FROM users WHERE user_id=?',
+            (u['user_id'],)
+        ).fetchone()['balance']
+
+    return {'ok': True, 'balance': balance}
+
 @app.get('/api/me')
 def me(request: Request):
     u = get_user(request)
